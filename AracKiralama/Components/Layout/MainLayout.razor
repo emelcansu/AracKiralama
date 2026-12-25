@@ -1,4 +1,4 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 
 <div class="app-shell">
     <header class="site-header">
@@ -12,6 +12,18 @@
                 <NavLink class="nav-link" href="" Match="NavLinkMatch.All">Ana Sayfa</NavLink>
                 <NavLink class="nav-link" href="Cars" Match="NavLinkMatch.Prefix">Araçlar</NavLink>
                 <NavLink class="nav-link" href="my-bookings">Rezervasyonlarım</NavLink>
+                <AuthorizeView Roles="Admin">
+                    <NavLink class="nav-link" href="admin/cars">Yönetim</NavLink>
+                </AuthorizeView>
+                <AuthorizeView>
+                    <Authorized>
+                        <form method="post" action="/auth/logout">
+                            <AntiforgeryToken />
+                            <button type="submit" class="nav-link">Çıkış</button>
+                        </form>
+                    </Authorized>
+                    <NotAuthorized><a class="nav-link" href="login">Giriş</a></NotAuthorized>
+                </AuthorizeView>
             </nav>
         </div>
     </header>

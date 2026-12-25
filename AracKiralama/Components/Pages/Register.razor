@@ -1,0 +1,21 @@
+@page "/register"
+
+<h1>Kayıt ol</h1>
+
+@if (Hata == 1)
+{
+    <p role="alert">Kayıt yapılamadı. E-posta kullanımda olabilir veya şifre zayıf.</p>
+}
+
+<form method="post" action="/auth/register">
+    <AntiforgeryToken />
+    <p><label>Ad soyad <input name="fullName" required /></label></p>
+    <p><label>E-posta <input type="email" name="email" required /></label></p>
+    <p><label>Şifre <input type="password" name="password" required minlength="6" /></label></p>
+    <p>Şifrede büyük harf, küçük harf, rakam ve sembol olmalı.</p>
+    <button type="submit">Kayıt ol</button>
+</form>
+
+@code {
+    [SupplyParameterFromQuery(Name = "hata")] public int? Hata { get; set; }
+}

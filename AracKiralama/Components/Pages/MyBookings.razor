@@ -1,7 +1,8 @@
-﻿@page "/my-bookings"
+@page "/my-bookings"
 
-@inject BookingStateService BookingState
-@inject CarService CarService
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Authorization
+@inject ReservationService Reservations
 
 <PageTitle>Rezervasyonlarım</PageTitle>
 
@@ -31,13 +32,14 @@
         <div class="booking-list">
             @foreach (var booking in bookings.OrderByDescending(b => b.PickupDate))
             {
-                var car = cars.FirstOrDefault(c => c.Id == booking.CarId);
+                var car = booking.Car;
 
                 <article class="booking-card" @key="booking.Id">
                     <div class="booking-card-header">
                         <div>
                             <span class="booking-code">Rezervasyon Kodu</span>
-                            <strong>@booking.Id</strong>
+                            <strong>@booking.Code</strong>
+                            <a href="/my-bookings/@booking.Id">Detay</a>
                         </div>
 
                         @if (booking.IsCancelled)
@@ -100,22 +102,22 @@
                     <div class="booking-extras">
                         <span>Ek Hizmetler</span>
 
-                        @if (booking.ExtraIds.Contains("insurance"))
+                        @if (booking.Extras.Any(x => x.ExtraId == "insurance"))
                         {
                             <span>Tam Kasko</span>
                         }
 
-                        @if (booking.ExtraIds.Contains("child-seat"))
+                        @if (booking.Extras.Any(x => x.ExtraId == "child-seat"))
                         {
                             <span>Çocuk Koltuğu</span>
                         }
 
-                        @if (booking.ExtraIds.Contains("extra-driver"))
+                        @if (booking.Extras.Any(x => x.ExtraId == "extra-driver"))
                         {
                             <span>Ek Sürücü</span>
                         }
 
-                        @if (booking.ExtraIds.Count == 0)
+                        @if (booking.Extras.Count == 0)
                         {
                             <span>Ek hizmet seçilmedi.</span>
                         }
@@ -148,7 +150,6 @@
 
 @code {
     private List<CarBooking> bookings = new();
-    private List<Car> cars = new();
 
     private HashSet<string> cancellingIds = new();
 
@@ -166,8 +167,7 @@
 
         try
         {
-            bookings = await BookingState.GetBookingsAsync();
-            cars = await CarService.GetCarsAsync();
+            bookings = await Reservations.GetMineAsync();
         }
         catch (Exception)
         {
@@ -189,8 +189,8 @@
 
         try
         {
-            await BookingState.CancelBookingAsync(bookingId);
-            bookings = await BookingState.GetBookingsAsync();
+            await Reservations.CancelAsync(bookingId);
+            bookings = await Reservations.GetMineAsync();
         }
         catch (Exception)
         {

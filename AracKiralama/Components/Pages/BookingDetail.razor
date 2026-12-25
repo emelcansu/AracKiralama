@@ -1,0 +1,35 @@
+@page "/my-bookings/{Id}"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Authorization
+@inject ReservationService Reservations
+
+<h1>Rezervasyon Detayı</h1>
+@if (!loaded)
+{
+    <p>Yükleniyor...</p>
+}
+else if (booking is null)
+{
+    <p role="alert">Kayıt bulunamadı veya bu kaydı görme yetkiniz yok.</p>
+}
+else
+{
+    <p><strong>@booking.Code</strong> — @(booking.IsCancelled ? "İptal Edildi" : "Aktif")</p>
+    <p>@booking.Car?.Brand @booking.Car?.Model</p>
+    <p>@booking.PickupDate.ToString("dd.MM.yyyy") - @booking.ReturnDate.ToString("dd.MM.yyyy")</p>
+    <p>Ek hizmetler: @(booking.Extras.Count == 0 ? "Yok" : string.Join(", ", booking.Extras.Select(x => x.Extra?.Name)))</p>
+    <p>Toplam: @booking.TotalAmount.ToString("N0") TL</p>
+}
+<a href="/my-bookings">Geri dön</a>
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+    private CarBooking? booking;
+    private bool loaded;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        booking = await Reservations.GetMineByIdAsync(Id);
+        loaded = true;
+    }
+}
