@@ -1,7 +1,4 @@
-@page "/cars/{id}/rent"
-@attribute [Authorize]
-@using Microsoft.AspNetCore.Authorization
-@inject ReservationService Reservations
+﻿@page "/cars/{id}/rent"
 
 @inject CarService CarService
 @inject BookingStateService BookingState
@@ -190,8 +187,17 @@
                 }
             }
 
-            reservedRanges = (await Reservations.GetBusyRangesAsync(id))
-                .Select(r => new RentalOptions.ReservedDateRange { StartDate = r.Start, EndDate = r.End })
+            var bookings = await BookingState.GetBookingsAsync();
+
+            reservedRanges = bookings
+                .Where(booking =>
+                    booking.CarId == id &&
+                    !booking.IsCancelled)
+                .Select(booking => new RentalOptions.ReservedDateRange
+                {
+                    StartDate = booking.PickupDate.Date,
+                    EndDate = booking.ReturnDate.Date
+                })
                 .ToList();
         }
         catch (Exception)
@@ -274,14 +280,37 @@
             return;
         }
 
-        var result = await Reservations.CreateAsync(selectedCar.Id, pickupDate!.Value, returnDate!.Value,
-            selectedExtraIds, customer.CustomerName, customer.Email, customer.Phone);
+        var bookings = await BookingState.GetBookingsAsync();
 
-        if (!result.Success)
+        bool hasOverlap = bookings.Any(booking =>
+            booking.CarId == selectedCar.Id &&
+            !booking.IsCancelled &&
+            pickupDate!.Value.Date < booking.ReturnDate.Date &&
+            returnDate!.Value.Date > booking.PickupDate.Date
+        );
+
+        if (hasOverlap)
         {
-            errorMessage = result.Message;
+            errorMessage =
+                "Bu araç seçilen tarihlerde başka bir aktif rezervasyona sahiptir. Lütfen uygun tarihleri seçiniz.";
             return;
         }
+
+        var booking = new CarBooking
+        {
+            Id = $"CAR-{DateTime.Now.Year}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}",
+            CarId = selectedCar.Id,
+            CustomerName = customer.CustomerName,
+            Email = customer.Email,
+            Phone = customer.Phone,
+            PickupDate = pickupDate!.Value,
+            ReturnDate = returnDate!.Value,
+            ExtraIds = selectedExtraIds.ToList(),
+            TotalAmount = TotalAmount,
+            IsCancelled = false
+        };
+
+        await BookingState.AddBookingAsync(booking);
 
         Navigation.NavigateTo("/my-bookings");
     }

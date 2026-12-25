@@ -1,0 +1,5 @@
+C:\Users\huriy\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.13\_framework\blazor.web.js
+C:\Users\huriy\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.13\_framework\blazor.server.js
+C:\Users\huriy\OneDrive\Masaüstü\ileri web vize\AracKiralama\AracKiralama\wwwroot\app.css
+C:\Users\huriy\OneDrive\Masaüstü\ileri web vize\AracKiralama\AracKiralama\Components\Layout\ReconnectModal.razor.js
+C:\Users\huriy\OneDrive\Masaüstü\ileri web vize\AracKiralama\AracKiralama\wwwroot\cars.json

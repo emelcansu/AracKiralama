@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "v5IJphmrZqk=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\huriy\\OneDrive\\Masaüstü\\ileri web vize\\AracKiralama\\AracKiralama\\AracKiralama.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\huriy\\.nuget\\packages\\microsoft.aspnetcore.app.internal.assets\\10.0.13\\microsoft.aspnetcore.app.internal.assets.10.0.13.nupkg.sha512"
+  ],
+  "logs": []
+}

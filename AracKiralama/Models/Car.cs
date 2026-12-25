@@ -1,19 +1,27 @@
-using System.ComponentModel.DataAnnotations;
-
-namespace AracKiralama.Models;
-
-public class Car
+﻿
+namespace AracKiralama.Models
 {
-    [Required, StringLength(20)] public string Id { get; set; } = "";
-    [Required, StringLength(50)] public string Brand { get; set; } = "";
-    [Required, StringLength(50)] public string Model { get; set; } = "";
-    [Required, StringLength(30)] public string Category { get; set; } = "";
-    [Required, StringLength(20)] public string FuelType { get; set; } = "";
-    [Required, StringLength(20)] public string Transmission { get; set; } = "";
-    [Range(1, 20)] public int Seats { get; set; }
-    [Range(1, 100000)] public decimal DailyPrice { get; set; }
-    [StringLength(300)] public string? ImageUrl { get; set; }
+    public class Car
+    {
+        public string Id { get; set; } = string.Empty;
 
-    // Finalde "aktif mi" anlamında. Tarih uygunluğu ayrıca hesaplanır.
-    public bool IsAvailable { get; set; } = true;
+        public string Brand { get; set; } = string.Empty;
+
+        public string Model { get; set; } = string.Empty;
+
+        public string Category { get; set; } = string.Empty;
+
+        public string FuelType { get; set; } = string.Empty;
+
+        public string Transmission { get; set; } = string.Empty;
+
+        public int Seats { get; set; }
+
+        public decimal DailyPrice { get; set; }
+
+        public string? ImageUrl { get; set; }
+
+        public bool IsAvailable { get; set; }
+        
+    }
 }

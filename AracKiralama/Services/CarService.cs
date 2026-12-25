@@ -1,39 +1,30 @@
-using System.ComponentModel.DataAnnotations;
-using AracKiralama.Data;
+﻿
+using System.Net.Http.Json;
 using AracKiralama.Models;
-using Microsoft.EntityFrameworkCore;
 
-namespace AracKiralama.Services;
-
-public class CarService(IDbContextFactory<ApplicationDbContext> factory, CurrentUser current)
+namespace AracKiralama.Services
 {
-    public async Task<List<Car>> GetCarsAsync()
+    public class CarService
     {
-        await using var db = await factory.CreateDbContextAsync();
-        return await db.Cars.AsNoTracking().OrderBy(c => c.Id).ToListAsync();
-    }
+        private readonly HttpClient _httpClient;
 
-    public async Task<Car?> GetCarByIdAsync(string id)
-    {
-        await using var db = await factory.CreateDbContextAsync();
-        return await db.Cars.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id);
-    }
+        public CarService(HttpClient httpClient)
+        {
+            _httpClient = httpClient;
+        }
 
-    public async Task<List<Extra>> GetExtrasAsync()
-    {
-        await using var db = await factory.CreateDbContextAsync();
-        return await db.Extras.AsNoTracking().ToListAsync();
-    }
+        public async Task<List<Car>> GetCarsAsync()
+        {
+            var cars = await _httpClient.GetFromJsonAsync<List<Car>>("cars.json");
 
-    // Yeni araç ekler veya günceller. Pasife almak için IsAvailable=false.
-    public async Task SaveAsync(Car car)
-    {
-        await current.RequireAdminAsync();
-        Validator.ValidateObject(car, new ValidationContext(car), true);
+            return cars ?? new List<Car>();
+        }
 
-        await using var db = await factory.CreateDbContextAsync();
-        if (await db.Cars.AnyAsync(c => c.Id == car.Id)) db.Cars.Update(car);
-        else db.Cars.Add(car);
-        await db.SaveChangesAsync();
+        public async Task<Car?> GetCarByIdAsync(string id)
+        {
+            var cars = await GetCarsAsync();
+
+            return cars.FirstOrDefault(car => car.Id == id);
+        }
     }
 }

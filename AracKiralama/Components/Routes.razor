@@ -1,12 +1,16 @@
-@using Microsoft.AspNetCore.Components.Authorization
-
-<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+﻿
+<Router AppAssembly="typeof(Program).Assembly">
     <Found Context="routeData">
-        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
-            <NotAuthorized>
-                <p>Bu sayfa için yetkiniz yok. <a href="/login" data-enhance-nav="false">Giriş yap</a></p>
-            </NotAuthorized>
-        </AuthorizeRouteView>
+        <RouteView RouteData="routeData"
+                   DefaultLayout="typeof(Layout.MainLayout)" />
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
+
+    <NotFound>
+        <PageTitle>Sayfa Bulunamadı</PageTitle>
+        <LayoutView Layout="typeof(Layout.MainLayout)">
+            <h1>Sayfa bulunamadı.</h1>
+            <p>Aradığınız sayfa mevcut değil.</p>
+        </LayoutView>
+    </NotFound>
 </Router>
